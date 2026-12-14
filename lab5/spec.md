@@ -18,7 +18,7 @@ OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 
 ### Внутрішні шари системи
 Presentation (Web UI): WorkerAccountPage, IssuancePage, BookReturnPage, ReaderManagePage, CatalogManagePage, CatalogPage.
-API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, CommandLogController.
+API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, CommandLogMiddleware.
 Services: AuthService, BillingService, PrintFormService, LoanService, CatalogService, ReaderService, AuditLogService, CommandLogService.
 Data access:
 
