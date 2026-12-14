@@ -25,13 +25,17 @@ Services: AuthService, BillingService, PrintFormService, LoanService, CatalogSer
 
 Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepository, AuditLogRepository
 
-### Уточнення з'єднаннь
+### Уточнення з'єднань
 - Сторінки Web UI звертаються до Library Backend через порт HTTP in, Router -> AuthMiddleware/ CommandLogMiddleware -> контролери -> сервіси -> репозиторії -> порт SQL out -> Library DB
 - Усі повідомлення від Billing Service йдуть через Webhook in напряму до BillingWebhookController -> BillingService
 - Усі зв'язки між шарами йдуть виключно вниз
 - До PrintFormService йде горизонтальне з'єднання LoanService -> PrintFormService
-- До BillingService йде горизонтальне з'єднання LoanService -> BillingService
+- До BillingService йде горизонтальне з'єднання ReaderService -> BillingService
+- До ReaderService йде горизонтальне з'єднання BillingService -> ReaderService
 - До AuditLogService йдуть горизонтальні з'єднання LoanService -> AuditLogService, ReaderService -> AuditLogService
+- Від LoanService йдуть зв'язки до LoanRepository, ReaderRepository, CatalogRepository
+- Від AuthService йду зв'язок до порту OIDC out
+- Від BillingService йду зв'язок до порту Billing out
 
 ## Критерії прийняття
 - Діаграма компонентів описана декларативно і має згенерований рендер
