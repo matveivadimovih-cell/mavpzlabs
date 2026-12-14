@@ -20,8 +20,7 @@ OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 Presentation (Web UI): WorkerAccountPage, IssuancePage, BookReturnPage, ReaderManagePage, CatalogManagePage, CatalogPage.
 API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, CommandLogMiddleware.
 Services: AuthService, BillingService, PrintFormService, LoanService, CatalogService, ReaderService, AuditLogService, CommandLogService.
-Data access:
-
+Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepository, AuditLogRepository
 
 
 ## Критерії прийняття
