@@ -1,7 +1,7 @@
 # Специфікація компонентів у системі публічної бібліотеки
 
 ## Мета
-Змоделювати архітектуру усієї системи публічної бібліотеки з організацією системи у вигляді горизонтальних шарів з розділом на зони відповідальності між UI, API, сервісами, доступом до даним та БД.
+Змоделювати архітектуру усієї системи публічної бібліотеки з організацією системи у вигляді горизонтальних шарів з розділом на зони відповідальності між UI, API, сервісами, доступом до даних та БД.
 
 ## Модель
 
@@ -19,14 +19,14 @@ OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 ### Внутрішні шари системи
 Presentation (Web UI): WorkerAccountPage, IssuancePage, BookReturnPage, ReaderManagePage, CatalogManagePage, CatalogPage.
 
-API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, CommandLogMiddleware.
+API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, LoadControlMiddleware.
 
 Services: AuthService, BillingService, PrintFormService, LoanService, CatalogService, ReaderService, AuditLogService, CommandLogService.
 
 Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepository, AuditLogRepository
 
 ### Уточнення з'єднань
-- Сторінки Web UI звертаються до Library Backend через порт HTTP in, Router -> AuthMiddleware/ CommandLogMiddleware -> контролери -> сервіси -> репозиторії -> порт SQL out -> Library DB
+- Сторінки Web UI звертаються до Library Backend через порт HTTP in, Router -> AuthMiddleware/ LoadControlMiddleware -> контролери -> сервіси -> репозиторії -> порт SQL out -> Library DB
 - Усі повідомлення від Billing Service йдуть через Webhook in напряму до BillingWebhookController -> BillingService
 - Усі зв'язки між шарами йдуть виключно вниз
 - До PrintFormService йде горизонтальне з'єднання LoanService -> PrintFormService
@@ -37,7 +37,7 @@ Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepo
 - Від LoanService йдуть зв'язки до LoanRepository, ReaderRepository, CatalogRepository
 - Від AuthService йде зв'язок до порту OIDC out
 - Від BillingService йде зв'язок до порту Billing out
-- До CommandLogService йде з'єднання CommandLogMiddleware -> CommandLogService
+- До CommandLogService йде з'єднання LoadControlMiddleware -> CommandLogService
 
 ## Критерії прийняття
 - Діаграма компонентів описана декларативно і має згенерований рендер
