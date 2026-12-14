@@ -18,10 +18,20 @@ OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 
 ### Внутрішні шари системи
 Presentation (Web UI): WorkerAccountPage, IssuancePage, BookReturnPage, ReaderManagePage, CatalogManagePage, CatalogPage.
+
 API (controllers): Router, AuthController, BillingWebhook­Controller, IssueController, BookReturnController, CatalogController, CatalogManageController, ReaderManageController, AuthMiddleware, CommandLogMiddleware.
+
 Services: AuthService, BillingService, PrintFormService, LoanService, CatalogService, ReaderService, AuditLogService, CommandLogService.
+
 Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepository, AuditLogRepository
 
+### Уточнення з'єднаннь
+- Сторінки Web UI звертаються до Library Backend через порт HTTP in, Router -> AuthMiddleware/ CommandLogMiddleware -> контролери -> сервіси -> репозиторії -> порт SQL out -> Library DB
+- Усі повідомлення від Billing Service йдуть через Webhook in напряму до BillingWebhookController -> BillingService
+- Усі зв'язки між шарами йдуть виключно вниз
+- До PrintFormService йде горизонтальне з'єднання LoanService -> PrintFormService
+- До BillingService йде горизонтальне з'єднання LoanService -> BillingService
+- До AuditLogService йдуть горизонтальні з'єднання LoanService -> AuditLogService, ReaderService -> AuditLogService
 
 ## Критерії прийняття
 - Діаграма компонентів описана декларативно і має згенерований рендер
