@@ -16,6 +16,13 @@ Webhook in: portin, lollipop webhook <- Billing Service: socket
 Billing out: portout, socket Billing API -> Billing Service: lollipop
 OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 
+### Внутрішні шари системи
+Presentation (Web UI): WorkerAccountPage, IssuancePage, BookReturnPage, ReaderManagePage, CatalogManagePage, CatalogPage.
+API (controllers):
+Services: 
+Data access:
+
+
 
 ## Критерії прийняття
 - Діаграма компонентів описана декларативно і має згенерований рендер
