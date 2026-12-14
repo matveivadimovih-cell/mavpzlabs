@@ -7,7 +7,14 @@
 
 ### Межі процесів
 У внутрішніх межах: Веб-клієнт - Web UI, Library Backend, Library DB.
-За зовнішніми межами: Сервіс білінгу - Billing service, Identity Provider
+За зовнішніми межами: Сервіс білінгу - Billing Service, Identity Provider.
+
+### Порти та контракти
+HTTP in: portin, lollipop REST /api <- Web UI: socket
+SQL out: portout, socket SQL -> Library DB: lollipop
+Webhook in: portin, lollipop webhook <- Billing Service: socket
+Billing out: portout, socket Billing API -> Billing Service: lollipop
+OIDC out: portout, socket OIDC -> Identity Provider: lollipop
 
 
 ## Критерії прийняття
