@@ -1,0 +1,197 @@
+@startuml
+skinparam componentStyle uml2
+top to bottom direction
+
+skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 40
+skinparam ranksep 85
+skinparam padding 5
+skinparam ArrowColor #475569
+
+skinparam component {
+    BackgroundColor<<external>> #F1F5F9
+    BorderColor<<external>> #64748B
+}
+
+actor "Персонал" as Staff
+
+component "Identity Provider" <<external>> as IdP
+interface "OIDC" as IOidc
+IdP -right-() IOidc
+
+component "Billing Service" <<external>> as BS
+interface "Webhook" as IWh
+interface "Billing API" as IBil
+BS -left-() IBil
+IWh -[hidden]down- IBil
+
+rectangle "Система публічної бібліотеки" {
+    interface "REST /api" as IRest
+    interface "SQL" as ISql
+
+    package "Presentation (Web UI)" as UI_Layer #F8FAFC {
+        component "WorkerAccountPage" as PageAccount
+        component "CatalogPage" as PageCatalog
+        component "CatalogManagePage" as PageCatalogManage
+        component "IssuancePage" as PageIssue
+        component "BookReturnPage" as PageReturn
+        component "ReaderManagePage" as PageReader
+
+        PageAccount -[hidden]right- PageCatalog
+        PageCatalog -[hidden]right- PageCatalogManage
+        PageCatalogManage -[hidden]right- PageIssue
+        PageIssue -[hidden]right- PageReturn
+        PageReturn -[hidden]right- PageReader
+    }
+
+    component "Library Backend" as Backend {
+        portin "HTTP in" as pHttp
+        portout "OIDC out" as pOidc
+        portin "webhook in" as pWh
+        portout "billing out" as pBil
+        portout "SQL out" as pSql
+
+        pWh -[hidden]down- pBil
+
+        package "API (controllers)" as Layer_API #F8FAFC {
+            component "Router" as Router
+            component "AuthMiddleware" as AuthMW
+            component "LoadControlMiddleware" as LoadMW
+
+            component "AuthController" as CtrAuth
+            component "CatalogController" as CtrCatalog
+            component "CatalogManageController" as CtrCatalogManage
+            component "IssueController" as CtrIssue
+            component "BookReturnController" as CtrReturn
+            component "ReaderManageController" as CtrReader
+            component "BillingWebhookController" as CtrWh
+
+            Router -[hidden]right- AuthMW
+            AuthMW -[hidden]right- LoadMW
+
+            CtrAuth -[hidden]right- CtrCatalog
+            CtrCatalog -[hidden]right- CtrCatalogManage
+            CtrCatalogManage -[hidden]right- CtrIssue
+            CtrIssue -[hidden]right- CtrReturn
+            CtrReturn -[hidden]right- CtrReader
+            CtrReader -[hidden]right- CtrWh
+
+            Router -[hidden]down-> CtrAuth
+            AuthMW -[hidden]down-> CtrCatalog
+            LoadMW -[hidden]down-> CtrCatalogManage
+        }
+
+        package "Services (business logic)" as Layer_Services #F8FAFC {
+            component "AuthService" as SvcAuth
+            component "CommandLogService" as SvcCmd
+            component "CatalogService" as SvcCatalog
+            component "PrintFormService" as SvcPrint
+            component "LoanService" as SvcLoan
+            component "ReaderService" as SvcReader
+            component "BillingService" as SvcBilling
+            component "AuditLogService" as SvcAudit
+
+            SvcAuth -[hidden]right- SvcCmd
+            SvcCmd -[hidden]right- SvcCatalog
+            SvcCatalog -[hidden]right- SvcPrint
+            SvcPrint -[hidden]right- SvcLoan
+            SvcLoan -[hidden]right- SvcReader
+            SvcReader -[hidden]right- SvcBilling
+            SvcBilling -[hidden]right- SvcAudit
+        }
+
+        package "Data access (repositories)" as Layer_DA #F8FAFC {
+            component "CommandLogRepository" as RepoCmd
+            component "CatalogRepository" as RepoCatalog
+            component "LoanRepository" as RepoLoan
+            component "AuditLogRepository" as RepoAudit
+            component "ReaderRepository" as RepoReader
+
+            RepoCmd -[hidden]right- RepoCatalog
+            RepoCatalog -[hidden]right- RepoLoan
+            RepoLoan -[hidden]right- RepoAudit
+            RepoAudit -[hidden]right- RepoReader
+        }
+
+        Layer_API -[hidden]down-> Layer_Services
+        Layer_Services -[hidden]down-> Layer_DA
+    }
+
+    database "Library DB" as DB
+}
+
+Staff -down-> PageAccount
+Staff -down-> PageCatalog
+Staff -down-> PageCatalogManage
+Staff -down-> PageIssue
+Staff -down-> PageReturn
+Staff -down-> PageReader
+
+PageAccount -down-( IRest
+PageCatalog -down-( IRest
+PageCatalogManage -down-( IRest
+PageIssue -down-( IRest
+PageReturn -down-( IRest
+PageReader -down-( IRest
+
+pHttp -up-() IRest
+
+pOidc -left-( IOidc
+
+pWh -right-() IWh
+BS -left-( IWh
+pBil -right-( IBil
+
+pSql -down-( ISql
+DB -up-() ISql
+
+pHttp -down-> Router
+pWh -left-> CtrWh
+
+Router .right.> AuthMW
+AuthMW .right.> LoadMW
+
+Router ..> CtrAuth
+Router ..> CtrCatalog
+Router ..> CtrCatalogManage
+Router ..> CtrIssue
+Router ..> CtrReturn
+Router ..> CtrReader
+
+AuthMW ..> SvcAuth
+LoadMW ..> SvcCmd
+
+CtrAuth ..> SvcAuth
+CtrCatalog ..> SvcCatalog
+CtrCatalogManage ..> SvcCatalog
+CtrIssue ..> SvcLoan
+CtrReturn ..> SvcLoan
+CtrReader ..> SvcReader
+CtrWh ..> SvcBilling
+
+SvcLoan .left.> SvcPrint
+SvcLoan .right.> SvcBilling
+SvcReader .right.> SvcBilling
+SvcLoan ..> SvcAudit
+SvcReader ..> SvcAudit
+
+SvcAuth -left-> pOidc
+SvcBilling -right-> pBil
+
+SvcCmd ..> RepoCmd
+SvcCatalog ..> RepoCatalog
+SvcLoan ..> RepoCatalog
+SvcLoan ..> RepoLoan
+SvcLoan ..> RepoReader
+SvcReader ..> RepoReader
+SvcBilling ..> RepoReader
+SvcAudit ..> RepoAudit
+
+RepoCmd --> pSql
+RepoCatalog --> pSql
+RepoLoan --> pSql
+RepoAudit --> pSql
+RepoReader --> pSql
+
+@enduml
