@@ -31,11 +31,13 @@ Data access: CatalogRepository, ReaderRepository, LoanRepository, CommandLogRepo
 - Усі зв'язки між шарами йдуть виключно вниз
 - До PrintFormService йде горизонтальне з'єднання LoanService -> PrintFormService
 - До BillingService йде горизонтальне з'єднання ReaderService -> BillingService
-- До ReaderService йде горизонтальне з'єднання BillingService -> ReaderService
+- До BillingService йде горизонтальне з'єднання LoanService -> BillingService
+- До ReaderRepository йде з'єднання BillingService -> ReaderRepository
 - До AuditLogService йдуть горизонтальні з'єднання LoanService -> AuditLogService, ReaderService -> AuditLogService
 - Від LoanService йдуть зв'язки до LoanRepository, ReaderRepository, CatalogRepository
-- Від AuthService йду зв'язок до порту OIDC out
-- Від BillingService йду зв'язок до порту Billing out
+- Від AuthService йде зв'язок до порту OIDC out
+- Від BillingService йде зв'язок до порту Billing out
+- До CommandLogService йде з'єднання CommandLogMiddleware -> CommandLogService
 
 ## Критерії прийняття
 - Діаграма компонентів описана декларативно і має згенерований рендер
